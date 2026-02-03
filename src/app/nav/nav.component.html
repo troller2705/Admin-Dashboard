@@ -1,0 +1,59 @@
+<nav class="nav-tabs mb-3">
+  <div class="container position-relative">
+    <div style="position: absolute; left: -100px; top: 3px;">
+      <app-theme-toggle></app-theme-toggle>
+    </div>
+    <div class="d-flex align-items-center" style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 10;">
+      <label class="me-2 small mb-0">Site:</label>
+      <select
+        class="form-select form-select-sm shadow-sm"
+        style="width: 200px; font-weight: 600; cursor: pointer;"
+        [ngModel]="siteService.activeSite().id"
+        (ngModelChange)="siteService.switchSite($event)">
+        @for (site of siteService.sites; track site.id) {
+          <option [value]="site.id">{{ site.name }}</option>
+        }
+      </select>
+    </div>
+    <ul ngbNav #nav="ngbNav" class="justify-content-center" [(activeId)]="active">
+      @if (siteService.activeSite().guildId != 'null') {
+        <li class="nav-item" [ngbNavItem]="1">
+          <a ngbNavLink class="nav-link text-secondary" routerLink="/dashboard">Dashboard</a>
+        </li>
+        <li *hasRule="'staffNetwork'" class="nav-item" [ngbNavItem]="2">
+          <a ngbNavLink class="nav-link text-secondary" routerLink="/users">Users</a>
+        </li>
+      }
+      <li *hasRule="'staffNetwork'" class="nav-item" [ngbNavItem]="4">
+        <a ngbNavLink class="nav-link text-secondary" routerLink="/projects">Projects</a>
+      </li>
+      @if (siteService.activeSite().guildId != 'null') {
+        <li *hasRule="'staffNetwork'" class="nav-item" [ngbNavItem]="6">
+          <a ngbNavLink class="nav-link text-secondary" routerLink="/bios">Bios</a>
+        </li>
+      }
+        <li *hasRule="'staffNetwork'" class="nav-item" [ngbNavItem]="7">
+          <a ngbNavLink class="nav-link text-secondary" routerLink="/vars">Vars</a>
+        </li>
+      @if (siteService.activeSite().guildId != 'null') {
+        <li *hasRule="'staffNetwork'" class="nav-item" [ngbNavItem]="8">
+          <a ngbNavLink class="nav-link text-secondary" routerLink="/tags">Tags</a>
+        </li>
+        <li *hasRule="'superAdmin'" class="nav-item" [ngbNavItem]="9">
+          <a ngbNavLink class="nav-link text-secondary" routerLink="/rules">Rules</a>
+        </li>
+      }
+      @if (localStorage.getItem('auth_token')) {
+        <li class="nav-item" [ngbNavItem]="5">
+          <a ngbNavLink class="nav-link text-secondary" style="position: absolute; right: 0px;" (click)="logout()">Logout</a>
+        </li>
+      }
+      @else {
+        <li class="nav-item" [ngbNavItem]="5">
+          <a ngbNavLink class="nav-link text-secondary" style="position: absolute; right: 0px;" routerLink="/login">Login</a>
+        </li>
+      }
+    </ul>
+  </div>
+</nav>
+

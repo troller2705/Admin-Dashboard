@@ -1,0 +1,53 @@
+th {
+  color: var(--bs-body-color);
+}
+
+td {
+  color: var(--bs-body-color);
+}
+
+button {
+  color: var(--bs-body-color);
+}
+
+#search-icon {
+  background-color: var(--bs-body-bg);
+}
+
+#search-input {
+  color: var(--bs-body-color);
+}
+
+input::placeholder {
+  color: var(--bs-body-color);
+  /* Red color, use any color value (hex, rgb, etc.) */
+  opacity: 1;
+  /* Fixes Firefox's default lower opacity issue */
+}
+
+input:disabled {
+  background-color: var(--bs-body-bg);
+}
+
+.dashed-border {
+  border: 2px dashed #ccc;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dashed-border:hover {
+  background-color: #f8f9fa;
+  border-color: #0d6efd;
+}
+
+.role-badge {
+  font-size: 0.8em;
+  padding: 0.35em 0.65em;
+  color: var(--bs-body-color);
+}
+
+/* Custom Scrollbar for dropdowns */
+.dropdown-menu {
+  max-height: 300px;
+  overflow-y: auto;
+}

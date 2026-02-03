@@ -1,1 +1,38 @@
+@use "bootstrap/scss/bootstrap" as *;
+
+/* Light theme (default) */
+:root {
+  --bs-body-bg: #ffffff;
+  --bs-body-color: #212529;
+  --bs-hover-bg: #f8f9fa;
+}
+
+/* Dark theme overrides */
+body.dark-theme {
+  --bs-body-bg: #212529;
+  --bs-body-color: #f8f9fa;
+  --bs-hover-bg: #3f3f3f;
+}
+
 /* You can add global styles to this file, and also import other style files */
+.tag {
+  padding: 0 20px;
+  height: 30px;
+  width: fit-content;
+  font-size: 14px;
+  line-height: 30px;
+  border-radius: 25px;
+  background-color: var(--bs-primary);
+  color: white;
+}
+
+html,
+body {
+  height: 50%;
+  color: primary;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}

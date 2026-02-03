@@ -1,0 +1,99 @@
+<div class="card shadow-sm">
+  <div class="card-header py-3">
+    <h5 class="mb-0">{{ bio() ? 'Edit' : 'New' }} Character</h5>
+  </div>
+  <div class="card-body">
+    <form (ngSubmit)="save()">
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Main Image</label>
+            <div class="border rounded d-flex align-items-center justify-content-center mb-1 overflow-hidden position-relative" style="aspect-ratio: 3/4;">
+              @if (formData.image) {
+                <img [src]="formData.image" class="w-100 h-100 object-fit-cover" onError="this.style.display='none'">
+              } @else {
+                <span class="small">No Image</span>
+              }
+            </div>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.image" name="image" placeholder="https://...">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Headshot</label>
+            <div class="d-flex gap-2 align-items-center">
+              <div class="border rounded-circle overflow-hidden flex-shrink-0" style="width: 50px; height: 50px;">
+                @if (formData.headshot) {
+                  <img [src]="formData.headshot" class="w-100 h-100 object-fit-cover" onError="this.style.display='none'">
+                }
+              </div>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.headshot" name="headshot" placeholder="https://...">
+            </div>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Age</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.age" name="age" placeholder="19">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Relation</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.relationship" name="relationship" placeholder="MC">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="col-md-8">
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Assigned Project (Game)</label>
+            <select class="form-select" [(ngModel)]="formData.projectId" name="projectId">
+              <option [ngValue]="undefined">-- No Specific Project --</option>
+              @for (proj of projects(); track proj._id) {
+                <option [value]="proj._id">{{ proj.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Name</label>
+              <input type="text" class="form-control" [(ngModel)]="formData.name" name="name" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Nickname</label>
+              <input type="text" class="form-control" [(ngModel)]="formData.nickname" name="nickname">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Description</label>
+            <textarea class="form-control" rows="5" [(ngModel)]="formData.description" name="description"></textarea>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold text-success">Likes</label>
+              <textarea class="form-control" rows="2" [(ngModel)]="formData.likes" name="likes"></textarea>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold text-danger">Dislikes</label>
+              <textarea class="form-control" rows="2" [(ngModel)]="formData.dislikes" name="dislikes"></textarea>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <button type="button" class="btn btn-outline-secondary" (click)="cancel.emit()">Cancel</button>
+        <button type="submit" class="btn btn-outline-secondary px-4" [disabled]="isSaving()">
+          {{ bio() ? 'Update' : 'Create' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

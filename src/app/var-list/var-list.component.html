@@ -1,0 +1,141 @@
+<div class="container-fluid">
+  <div class="card shadow-sm">
+    <div class="card-header py-3">
+      <h5 class="mb-0">Global Variables ({{ siteService.activeSite().name }})</h5>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table">
+          <tr>
+            <th style="width: 25%">Key</th>
+            <th style="width: 35%">Value</th>
+            <th style="width: 25%">Description</th>
+            <th style="width: 15%" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr class="border-bottom">
+            <td>
+              <input type="text" class="form-control form-control-sm"
+                      [(ngModel)]="newVar.key" placeholder="New Key (e.g. theme_color)">
+            </td>
+            <td>
+              <div class="input-group input-group-sm">
+                <select class="form-select form-select-sm" style="max-width: 80px;" [(ngModel)]="newVar.type">
+                  <option value="string">Text</option>
+                  <option value="boolean">Bool</option>
+                  <option value="number">Num</option>
+                  <option value="json">JSON</option>
+                </select>
+
+                @if (newVar.type === 'boolean') {
+                  <select class="form-select" [(ngModel)]="newVar.value">
+                    <option value="true">True</option>
+                    <option value="false">False</option>
+                  </select>
+                }
+                @else if (newVar.type === 'json') {
+                  <textarea class="form-control" [(ngModel)]="newVar.value" placeholder='[{"name": "..."}]' rows="1"></textarea>
+                }
+                @else {
+                  <input type="text" class="form-control" [(ngModel)]="newVar.value" placeholder="Value">
+                }
+              </div>
+            </td>
+            <td>
+              <input type="text" class="form-control form-control-sm"
+                      [(ngModel)]="newVar.description" placeholder="Description (Optional)">
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-success" (click)="createVar()" [disabled]="!newVar.key">
+                <i class="bi bi-plus-lg"></i> Add
+              </button>
+            </td>
+          </tr>
+
+          @if (isLoading()) {
+            <tr><td colspan="4" class="text-center p-4">Loading variables...</td></tr>
+          }
+
+          @for (v of vars(); track v._id) {
+            <tr>
+
+              <td>
+                <span class="fw-bold font-monospace">{{ v.key }}</span>
+              </td>
+
+              <td>
+                @if (editingId() === v._id) {
+                  <div class="d-flex gap-1">
+                    @if (v.type === 'boolean') {
+                      <div class="form-check form-switch">
+                          <input class="form-check-input" type="checkbox"
+                                [checked]="v.value === 'true'"
+                                (change)="v.value = $any($event.target).checked ? 'true' : 'false'">
+                          <label class="form-check-label small ms-2">{{ v.value }}</label>
+                      </div>
+                    }
+                    @else if (v.type === 'json') {
+                        <textarea class="form-control form-control-sm" [(ngModel)]="v.value" rows="3"></textarea>
+                    }
+                    @else {
+                        <input type="text" class="form-control form-control-sm" [(ngModel)]="v.value">
+                    }
+                  </div>
+                } @else {
+                  @if (v.type === 'boolean') {
+                    <span class="badge" [class.bg-success]="v.value === 'true'" [class.bg-secondary]="v.value === 'false'">
+                      {{ v.value | uppercase }}
+                    </span>
+                  }
+                  @else if (v.type === 'json') {
+                    <span class="badge bg-warning text-dark">JSON Object</span>
+                    <small class="text-muted ms-2">(Click edit to view)</small>
+                  }
+                  @else {
+                    <span class="text-break">{{ v.value }}</span>
+                  }
+                }
+              </td>
+
+              <td>
+                @if (editingId() === v._id) {
+                  <input type="text" class="form-control form-control-sm" [(ngModel)]="v.description">
+                } @else {
+                  <small>{{ v.description }}</small>
+                }
+              </td>
+
+              <td class="text-end">
+                @if (editingId() === v._id) {
+                  <button class="btn btn-sm btn-success me-1" (click)="saveVar(v)">
+                    <i class="bi bi-check-lg"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary" (click)="cancelEdit()">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                } @else {
+                  <button class="btn btn-sm btn-outline-secondary border me-1" (click)="editVar(v)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger border-0" (click)="deleteVar(v)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                }
+              </td>
+
+            </tr>
+          } @empty {
+            @if (!isLoading()) {
+              <tr><td colspan="4" class="text-center p-4">No variables found.</td></tr>
+            }
+          }
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,207 @@
+<div class="container-fluid">
+
+  @if (!showForm()) {
+    <div class="card shadow">
+      <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Permission Rules</h5>
+        <button class="btn btn-primary btn-sm" (click)="createNew()">
+          <i class="bi bi-plus-lg"></i> New Rule
+        </button>
+      </div>
+
+      <div class="row g-4 p-3">
+        @if (isLoading()) { <div class="col-12 text-center p-5">Loading rules...</div> }
+
+        @for (rule of rules(); track rule._id) {
+          <div class="col-md-6 col-xl-4">
+            <div class="card h-100 shadow border-0">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <h5 class="fw-bold text-primary mb-0">{{ rule.name }}</h5>
+                    <small>{{ rule.category }}</small>
+                  </div>
+                  <span class="badge bg-secondary">{{ rule.mode | uppercase }}</span>
+                </div>
+                <p class="small">{{ rule.description }}</p>
+
+                <div class="p-2 fw-bold d-flex justify-content-between align-items-center">
+                  <span>Requirements</span>
+                  <span class="badge border bg-secondary">{{ rule.guilds.length }}</span>
+                </div>
+
+                <div class="p-2 border-top">
+                  @for (g of rule.guilds; track $index) {
+                    <div class="mb-2">
+                      <div class="fw-bold mb-1">
+                        <i class="bi bi-discord me-1"></i> {{ getGuildName(g.guildId) }}
+                        <span class="badge bg-secondary">{{ g.mode | uppercase }}</span>
+                      </div>
+                      <div class="d-flex flex-wrap gap-1 ps-2 border-start border-2">
+                        @for (roleId of g.roles; track roleId) {
+                          <span class="badge border role-badge">
+                            {{ getRoleName(roleId) }}
+                          </span>
+                        }
+                        @if (g.roles.length === 0) { <span class="fst-italic">No roles required</span> }
+                      </div>
+                    </div>
+                  }
+                  @if (rule.guilds.length === 0) { <div class="p-2">No requirements set.</div> }
+                </div>
+
+                <div class="text-end mt-auto">
+                  <button class="btn btn-sm btn-outline-secondary me-1" (click)="editRule(rule)">Edit</button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteRule(rule)">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (showForm()) {
+    <div class="card shadow-sm">
+      <div class="card-header py-3">
+        <h5 class="mb-0">{{ isNew() ? 'New' : 'Edit' }} Rule</h5>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="save()">
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Rule Key</label>
+              <input type="text" class="form-control" [(ngModel)]="currentRule.name" name="name" [disabled]="!isNew()" required placeholder="e.g. blogEditor">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Category</label>
+              <input type="text" class="form-control" [(ngModel)]="currentRule.category" name="cat" placeholder="e.g. admin">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Global Mode</label>
+              <select class="form-select" [(ngModel)]="currentRule.mode" name="mode">
+                <option value="any">Any Guild (OR)</option>
+                <option value="all">All Guilds (AND)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold small text-uppercase">Description</label>
+              <input type="text" class="form-control" [(ngModel)]="currentRule.description" name="desc">
+            </div>
+          </div>
+
+          <h6 class="fw-bold border-bottom pb-2 mb-3">Guild Requirements</h6>
+
+          @for (guild of currentRule.guilds; track $index) {
+            <details class="card mb-3 border-secondary">
+
+              <summary class="card-header d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                <div>
+                  <strong class="text-primary">Requirement #{{$index + 1}}</strong>
+                  <span class="ms-2 small fw-normal">
+                    — {{ getGuildName(guild.guildId) }} ({{ guild.roles.length }} Roles)
+                  </span>
+                </div>
+
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        (click)="removeGuild($index); $event.preventDefault()">
+                  <i class="bi bi-trash"></i> Remove
+                </button>
+              </summary>
+
+              <div class="card-body">
+                <div class="row g-3">
+
+                  <div class="col-md-4">
+                    <label class="small fw-bold">Discord Server</label>
+                    <select class="form-select" [(ngModel)]="guild.guildId" [name]="'gid'+$index">
+
+                      @for (g of availableGuilds(); track g.guildId) {
+                        <option [value]="g.guildId">{{ g.guildName }}</option>
+                      }
+
+                      @if (availableGuilds().length === 0) {
+                        <option disabled>Loading Guilds...</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Required Roles Mode</label>
+                    <select class="form-select" [(ngModel)]="guild.mode" [name]="'gmode'+$index">
+                      <option value="any">Has ANY Role (OR)</option>
+                      <option value="all">Has ALL Roles (AND)</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-5">
+                    <label class="small fw-bold mb-1">Required Roles</label>
+
+                    <details class="border rounded">
+                      <summary class="p-2 small d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                        <span>Select Roles...</span>
+                        <span class="badge border">{{ guild.roles.length }} selected</span>
+                      </summary>
+
+                      <div class="p-2 border-top" style="max-height: 200px; overflow-y: auto;">
+                        <div class="small mb-2 border-bottom pb-1">
+                          Select roles for {{ getGuildName(guild.guildId) }}
+                        </div>
+
+                        @for (role of getAvailableRoles(guild.guildId); track role.id) {
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                  [id]="'role-'+$index+'-'+role.id"
+                                  [checked]="guild.roles.includes(role.id)"
+                                  (change)="toggleRole(guild, role.id)">
+                            <label class="form-check-label w-100" [for]="'role-'+$index+'-'+role.id" style="cursor: pointer;">
+                              <span class="badge me-1 border"
+                                    [style.background-color]="role.color ? role.color : '#99aab5'"
+                                    style="width: 15px; height: 15px; display: inline-block; vertical-align: text-top;">
+                              </span>
+                              {{ role.name }}
+                            </label>
+                          </div>
+                        }
+
+                        @if (getAvailableRoles(guild.guildId).length === 0) {
+                          <div class="text-center small py-3">
+                            <i class="bi bi-exclamation-circle"></i><br>
+                            No roles found.<br>Check Guild ID.
+                          </div>
+                        }
+                      </div>
+                    </details>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                      @for (roleId of guild.roles; track roleId) {
+                        <span class="badge bg-secondary border text-white small">
+                          {{ getRoleName(roleId) }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </details>
+          }
+
+          <div class="dashed-border p-3 text-center rounded mb-3" (click)="addGuild()">
+            <i class="bi bi-plus-circle text-success fs-4"></i><br>
+            <small class="fw-bold text-success">Add Another Guild Requirement</small>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <button type="button" class="btn btn-secondary" (click)="showForm.set(false)">Cancel</button>
+            <button type="submit" class="btn btn-primary px-4">Save Rule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

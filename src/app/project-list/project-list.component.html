@@ -1,0 +1,87 @@
+<div class="container-fluid">
+
+  @if (!showForm()) {
+    <div class="card shadow-sm">
+      <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Projects ({{ siteService.activeSite().name }})</h5>
+        <button class="btn btn-primary btn-sm" (click)="createNew()">
+          <i class="bi bi-plus-lg"></i> New Project
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table">
+            <tr>
+              <th>Name</th>
+              <th>Tags</th>
+              <th>Links</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr><td colspan="4" class="text-center p-5">Loading projects...</td></tr>
+            }
+
+            @for (project of projects(); track project._id) {
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ project.name }}</div>
+                  <div class="small text-truncate" style="max-width: 300px;">
+                    {{ project.summary }}
+                  </div>
+                </td>
+
+                <td>
+                  <div class="d-flex flex-wrap gap-1">
+                    @for (tag of project.tags; track $index) {
+                      <span class="badge"
+                            [style.background-color]="tag.color || '#6c757d'"
+                            [style.color]="tag.text_color || '#fff'">
+                        {{ tag.name || tag }}
+                      </span>
+                    }
+                  </div>
+                </td>
+
+                <td>
+                  <div class="d-flex gap-2">
+                    <a *ngIf="project.projectLink" [href]="project.projectLink" target="_blank" class="btn btn-sm btn-light">
+                      <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                    <a *ngIf="project.sourceLink" [href]="project.sourceLink" target="_blank" class="btn btn-sm btn-light">
+                      <i class="bi bi-github"></i>
+                    </a>
+                  </div>
+                </td>
+
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-secondary me-1" (click)="editProject(project)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteProject(project)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              @if (!isLoading()) {
+                <tr><td colspan="4" class="text-center p-4">No projects found.</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (showForm()) {
+    <app-project-form
+      [project]="selectedProject()"
+      (saved)="onSaved()"
+      (cancel)="showForm.set(false)">
+    </app-project-form>
+  }
+
+</div>

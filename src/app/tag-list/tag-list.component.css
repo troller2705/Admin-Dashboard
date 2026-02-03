@@ -1,0 +1,26 @@
+th {
+  color: var(--bs-body-color);
+}
+
+td {
+  color: var(--bs-body-color);
+}
+
+button {
+  color: var(--bs-body-color);
+}
+
+#search-icon {
+  background-color: var(--bs-body-bg);
+}
+
+#search-input {
+  color: var(--bs-body-color);
+}
+
+input::placeholder {
+  color: var(--bs-body-color);
+  /* Red color, use any color value (hex, rgb, etc.) */
+  opacity: 1;
+  /* Fixes Firefox's default lower opacity issue */
+}

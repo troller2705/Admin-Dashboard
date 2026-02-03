@@ -1,0 +1,9 @@
+.btn-primary {
+  background-color: #5865F2;
+  /* Discord Brand Color */
+  border-color: #5865F2;
+}
+
+.btn-primary:hover {
+  background-color: #4752C4;
+}

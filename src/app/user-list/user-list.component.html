@@ -1,0 +1,113 @@
+<div class="card shadow-sm">
+      <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="mb-0">User Management</h5>
+        </div>
+
+        <div class="input-group" style="width: 300px;">
+          <span id= "search-icon" class="input-group-text"><i class="bi bi-search"></i></span>
+          <input id="search-input"
+            type="text"
+            class="form-control"
+            placeholder="Search username..."
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearch()"
+          >
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table">
+            <tr>
+              <th>User</th>
+              <th>Roles ({{ siteService.activeSite().name }})</th>
+              <th>Joined Server</th>
+              <th>Last Synced</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr><td colspan="4" class="text-center p-5 text-muted">Loading users...</td></tr>
+            }
+
+            @for (user of users(); track user._id) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <img [src]="getAvatarUrl(user)" class="rounded-circle me-3 border" width="40" height="40" onerror="this.src='assets/default-discord.png'">
+                    <div>
+                      <div class="fw-bold text">
+                        {{ getGuildData(user)?.nickname || user.username }}
+                      </div>
+                      <div class="small">@ {{ user.username }}</div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  @let guildData = getGuildData(user);
+
+                  @if (guildData?.roles?.length) {
+                    <div class="d-flex flex-wrap gap-1">
+                      @for (roleId of guildData!.roles; track roleId) {
+                        <span class="badge fw-normal"
+                              [class.bg-danger]="getRoleName(roleId).includes('Admin')"
+                              [class.bg-primary]="!getRoleName(roleId).includes('Admin') && !getRoleName(roleId).includes('Unknown')"
+                              [class.bg-secondary]="getRoleName(roleId).includes('Unknown')">
+                          {{ getRoleName(roleId) }}
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="badge text-muted border">No Roles / Not in Guild</span>
+                  }
+                </td>
+
+                <td>
+                  @if (getGuildData(user)?.joinedAt; as date) {
+                    {{ date | date:'MMM d, y, h:mm a' }}
+                  } @else {
+                    <span class="small">-</span>
+                  }
+                </td>
+
+                <td>
+                  @if (user?.lastSynced; as date) {
+                    {{ date | date:'MMM d, y, h:mm a' }}
+                  } @else {
+                    <span class="small">-</span>
+                  }
+                </td>
+
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-secondary"
+                          (click)="triggerSync(user)"
+                          ngbTooltip="Force Sync from Discord">
+                    <i class="bi bi-arrow-repeat"></i> Sync
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              @if (!isLoading()) {
+                <tr><td colspan="4" class="text-center p-4">No users found.</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer d-flex justify-content-between align-items-center py-3">
+        <small>Total: {{ totalUsers() }} users</small>
+
+        <ngb-pagination
+          [(page)]="page"
+          [pageSize]="pageSize"
+          [collectionSize]="totalUsers()"
+          (pageChange)="loadUsers()"
+          [maxSize]="5"
+          [boundaryLinks]="true">
+        </ngb-pagination>
+      </div>
+    </div>

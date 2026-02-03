@@ -1,0 +1,55 @@
+.dashed-border {
+  border-style: dashed;
+}
+
+th {
+  color: var(--bs-body-color);
+}
+
+td {
+  color: var(--bs-body-color);
+}
+
+button {
+  color: var(--bs-body-color);
+}
+
+label {
+  color: var(--bs-body-color);
+}
+
+#search-icon {
+  background-color: var(--bs-body-bg);
+}
+
+#search-input {
+  color: var(--bs-body-color);
+}
+
+input::placeholder {
+  color: var(--bs-body-color);
+  /* Red color, use any color value (hex, rgb, etc.) */
+  opacity: 1;
+  /* Fixes Firefox's default lower opacity issue */
+}
+
+/* General pagination links */
+ngb-pagination ::ng-deep .page-link {
+  background-color: var(--pagination-bg) !important;
+  color: var(--pagination-color) !important;
+  border-color: var(--pagination-border) !important;
+}
+
+/* Active page item */
+ngb-pagination ::ng-deep .page-item.active .page-link {
+  background-color: var(--pagination-active-bg) !important;
+  color: var(--pagination-active-color) !important;
+  border-color: var(--pagination-active-border) !important;
+}
+
+/* Hover state */
+ngb-pagination ::ng-deep .page-link:hover {
+  background-color: var(--pagination-active-bg) !important;
+  /* Use active color for hover */
+  color: var(--pagination-active-color) !important;
+}

@@ -1,0 +1,68 @@
+<div class="container-fluid">
+  @if (!showForm()) {
+    <div class="card shadow-sm">
+      <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Tags & Badges ({{ siteService.activeSite().name }})</h5>
+        <button class="btn btn-outline-secondary btn-sm" (click)="createNew()">
+          <i class="bi bi-plus-lg"></i> New Tag
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table">
+            <tr>
+              <th>Preview</th>
+              <th>Key</th>
+              <th>Type</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+                <tr><td colspan="4" class="text-center p-4">Loading tags...</td></tr>
+            }
+
+            @for (tag of tags(); track tag._id) {
+              <tr>
+                <td>
+                  <span class="badge rounded-pill d-inline-flex align-items-center gap-1 border px-2 py-1"
+                        [style.background-color]="tag.color"
+                        [style.color]="tag.text_color"
+                        [style.border-color]="'rgba(0,0,0,0.1)'">
+                    @if (tag.icon) {
+                      <img [src]="tag.icon" style="width: 14px; height: 14px;">
+                    }
+                    {{ tag.name }}
+                  </span>
+                </td>
+
+                <td class="font-monospace small">{{ tag.key }}</td>
+
+                <td><span class="badge bg-light text-dark border">{{ tag.type }}</span></td>
+
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-secondary me-1" (click)="editTag(tag)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteTag(tag)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (showForm()) {
+    <app-tag-form
+      [tag]="selectedTag()"
+      (saved)="onSaved()"
+      (cancel)="showForm.set(false)">
+    </app-tag-form>
+  }
+
+</div>

@@ -1,0 +1,100 @@
+<div class="card shadow-sm">
+      <div class="card-header py-3">
+        <h5 class="mb-0">{{ project() ? 'Edit' : 'New' }} Project</h5>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="save()">
+
+          <div class="row">
+            <div class="col-md-7">
+              <div class="mb-3">
+                <label class="form-label fw-bold">Project Name</label>
+                <input type="text" class="form-control" [(ngModel)]="formData.name" name="name" required placeholder="e.g. Retro Camera App">
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Summary (Short)</label>
+                <input type="text" class="form-control" [(ngModel)]="formData.summary" name="summary" placeholder="One sentence overview...">
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Full Description</label>
+                <textarea class="form-control" rows="8" [(ngModel)]="formData.description" name="description" placeholder="Markdown or full text description..."></textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Tags (Keys)</label>
+                <input type="text" class="form-control" [(ngModel)]="tagInput" name="tags" placeholder="angular, web, 3d">
+                <div class="text-secondary">Enter tag keys separated by commas.</div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold">Live Link</label>
+                  <input type="text" class="form-control" [(ngModel)]="formData.projectLink" name="projectLink" placeholder="https://...">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold">Source Code</label>
+                  <input type="text" class="form-control" [(ngModel)]="formData.sourceLink" name="sourceLink" placeholder="https://github.com/...">
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-5">
+              <label class="form-label fw-bold mb-2">Project Images</label>
+              <div class="card border-0">
+                <div class="card-body p-2">
+                  <div class="small mb-2">
+                    <i class="bi bi-info-circle"></i> The first image will be the <strong>Cover Image</strong>.
+                  </div>
+
+                  @for (pic of pictureInputs; track $index) {
+                    <div class="card mb-2 shadow-sm">
+                      <div class="card-body p-2">
+                        <div class="d-flex gap-2 align-items-center mb-2">
+                          <div class="border rounded bg-white d-flex align-items-center justify-content-center overflow-hidden" style="width: 60px; height: 40px; flex-shrink: 0;">
+                            @if (pic.url) {
+                              <img [src]="pic.url" class="w-100 h-100 object-fit-cover" onError="this.style.display='none'">
+                            } @else {
+                              <span class="text-muted" style="font-size: 8px;">No Img</span>
+                            }
+                          </div>
+                          @if($index === 0){<div class="badge bg-secondary">COVER</div>}
+                        </div>
+
+                        <div class="input-group input-group-sm">
+                          <input type="text" class="form-control"
+                                 [(ngModel)]="pic.url"
+                                 [name]="'pic-' + $index"
+                                 placeholder="https://..."
+                                 (change)="updatePictureArray()">
+                          <button type="button" class="btn btn-outline-danger" (click)="removePicture($index)" title="Remove Image">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  }
+
+                  <button type="button" class="btn btn-sm btn-outline-primary w-100 dashed-border" (click)="addPicture()">
+                    <i class="bi bi-plus-lg"></i> Add Image URL
+                  </button>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel.emit()">Cancel</button>
+            <button type="submit" class="btn btn-secondary px-4" [disabled]="isSaving()">
+              @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              }
+              {{ project() ? 'Update Project' : 'Create Project' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
