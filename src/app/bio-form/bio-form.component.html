@@ -57,7 +57,12 @@
                     [style.top.px]="field.y"
                     [style.width.px]="field.width"
                     [style.height.px]="field.height"
-                    [style.zIndex]="field.zIndex || 1">
+                    [style.zIndex]="field.zIndex || 1"
+                    [style.backgroundColor]="field.backgroundColor || 'transparent'"
+                    [style.color]="field.textColor || 'inherit'"
+                    [class.border]="!!field.backgroundColor"
+                    [class.rounded]="!!field.backgroundColor"
+                    [class.p-2]="!!field.backgroundColor">
 
                   @if (field.type === 'header') {
                     <h5 class="text-primary border-bottom m-0">{{ field.label }}</h5>

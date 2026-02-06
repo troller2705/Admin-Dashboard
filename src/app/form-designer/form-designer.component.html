@@ -6,7 +6,6 @@
         <div class="card-header small fw-bold">Toolbox</div>
         <div class="card-body p-2 d-flex flex-column gap-2">
           <p class="small mb-1">Click to add to canvas:</p>
-
           @for (tool of tools; track tool.type) {
             <button class="btn border text-start btn-sm" (click)="addTool(tool)">
               <i class="bi bi-plus-lg me-2"></i> {{ tool.label }}
@@ -17,9 +16,9 @@
 
           <div class="small fw-bold mb-1">Layers</div>
           <div class="list-group list-group-flush small" style="max-height: 300px; overflow-y: auto;">
-             @for (field of currentTemplate.fields; track field.id; let i = $index) {
+             @for (f of currentTemplate.fields; track f.id; let i = $index) {
                <div class="list-group-item d-flex justify-content-between align-items-center p-1">
-                 <span class="text-truncate" style="max-width: 100px;">{{ field.label }}</span>
+                 <span class="text-truncate" style="max-width: 100px;">{{ f.label }}</span>
                  <i class="bi bi-trash text-danger pointer" (click)="removeField(i)"></i>
                </div>
              }
@@ -43,12 +42,12 @@
        </div>
     </div>
 
-    <div class="col-md-10 text-center p-4 overflow-auto">
+    <div class="col-md-10 text-center bg-light p-4 overflow-auto">
 
       <div class="design-canvas text-start" #canvas>
 
         @if (!currentTemplate.fields?.length) {
-          <div class="position-absolute top-50 start-50 translate-middle text-muted text-center">
+          <div class="position-absolute top-50 start-50 translate-middle text-center">
              <h3>Empty Canvas</h3>
              <p>Click items on the left to add them.</p>
           </div>
@@ -63,24 +62,33 @@
                (cdkDragEnded)="onDragEnd($event, field)"
                [style.width.px]="field.width"
                [style.height.px]="field.height"
-               [style.zIndex]="field.zIndex || 1">
+               [style.zIndex]="field.zIndex || 1"
+               [style.backgroundColor]="field.backgroundColor || 'rgba(255,255,255,0.9)'"
+               [style.color]="field.textColor || 'inherit'">
 
-            <div class="item-header">
-               <span>{{ field.label }}</span>
-               <i class="bi bi-gear-fill pointer" (click)="openConfig(field)"></i>
+            <div class="item-header" [class.bg-dark]="field.textColor === '#ffffff'" [class.text-white]="field.textColor === '#ffffff'">
+               <div class="d-flex align-items-center gap-2">
+                 <span>{{ field.label }}</span>
+                 <i class="bi bi-arrow-up-square pointer" title="Bring Forward" (click)="changeLayer(field, 1)"></i>
+                 <i class="bi bi-arrow-down-square pointer" title="Send Backward" (click)="changeLayer(field, -1)"></i>
+               </div>
+               <div class="d-flex align-items-center gap-2">
+                 <i class="bi bi-files pointer" title="Duplicate" (click)="duplicateField(field)"></i>
+                 <i class="bi bi-gear-fill pointer" (click)="openConfig(field)"></i>
+               </div>
             </div>
 
-            <div class="item-content bg-white h-100 w-100">
+            <div class="item-content h-100 w-100" style="background: transparent;">
                @if (field.type === 'image') {
-                  <div class="text-center text-muted">
+                  <div class="text-center">
                     <i class="bi bi-image fs-1"></i>
                   </div>
                } @else if (field.type === 'textarea') {
-                  <div class="text-muted fst-italic p-2 small text-start w-100">Long Text Area...</div>
+                  <div class="fst-italic p-2 small text-start w-100">Long Text Area...</div>
                } @else if (field.type === 'header') {
-                  <h4 class="text-primary m-0">Header</h4>
+                  <h4 class="m-0">Header</h4>
                } @else {
-                  <div class="border rounded p-1 w-75 bg-light text-muted small">Input...</div>
+                  <div class="border rounded p-1 w-75 bg-light small">Input...</div>
                }
             </div>
 
@@ -89,27 +97,41 @@
           </div>
 
         }
-      </div>
-
+        </div>
     </div>
   </div>
 </div>
 
-<dialog #configModal class="border rounded shadow p-4" style="z-index: 2000;">
+<dialog #configModal class="border rounded shadow p-4" style="z-index: 2000; min-width: 300px;">
    @if (selectedField) {
-     <h5>Edit {{ selectedField.label }}</h5>
-     <div class="mb-2">
-       <label class="small fw-bold">Label</label>
-       <input type="text" class="form-control" [(ngModel)]="selectedField.label">
+     <h5 class="mb-3">Edit {{ selectedField.label }}</h5>
+
+     <div class="row g-2">
+       <div class="col-12 mb-2">
+         <label class="small fw-bold">Label</label>
+         <input type="text" class="form-control" [(ngModel)]="selectedField.label">
+       </div>
+       <div class="col-12 mb-2">
+         <label class="small fw-bold">DB Key</label>
+         <input type="text" class="form-control font-monospace" [(ngModel)]="selectedField.key">
+       </div>
+
+       <div class="col-6 mb-2">
+         <label class="small fw-bold">Background</label>
+         <div class="input-group input-group-sm">
+            <input type="color" class="form-control form-control-color" [(ngModel)]="selectedField.backgroundColor" [value]="selectedField.backgroundColor || '#ffffff'" title="Choose color">
+            <button class="btn btn-outline-secondary" type="button" (click)="selectedField.backgroundColor = undefined">Clear</button>
+         </div>
+       </div>
+       <div class="col-6 mb-2">
+         <label class="small fw-bold">Text Color</label>
+         <div class="input-group input-group-sm">
+            <input type="color" class="form-control form-control-color" [(ngModel)]="selectedField.textColor" [value]="selectedField.textColor || '#000000'">
+         </div>
+       </div>
      </div>
-     <div class="mb-2">
-       <label class="small fw-bold">DB Key</label>
-       <input type="text" class="form-control font-monospace" [(ngModel)]="selectedField.key">
-     </div>
-     <div class="mb-3">
-        <label class="small fw-bold">Layer (Z-Index)</label>
-        <input type="number" class="form-control" [(ngModel)]="selectedField.zIndex">
-     </div>
+
+     <hr>
      <div class="d-flex justify-content-end gap-2">
        <button class="btn btn-secondary" (click)="configModal.close()">Close</button>
      </div>

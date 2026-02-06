@@ -12,6 +12,11 @@ export interface FormField {
   width: number;
   height: number;
   zIndex?: number; // To handle layering
+
+  // NEW: Styling
+  backgroundColor?: string; // e.g. '#ffffff' or 'transparent'
+  textColor?: string;       // e.g. '#000000'
+  fontSize?: number;        // e.g. 14
 }
 
 export interface BioTemplate {

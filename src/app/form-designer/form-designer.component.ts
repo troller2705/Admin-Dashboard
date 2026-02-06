@@ -152,4 +152,34 @@ export class FormDesignerComponent {
   deleteTemplate(id: string) {
     this.contentService.deleteTemplate(id).subscribe(() => this.loadTemplates());
   }
+
+  // --- SMART ADDITIONS ---
+
+  duplicateField(field: FormField) {
+    const clone = JSON.parse(JSON.stringify(field));
+    clone.id = Date.now().toString();
+    clone.key = clone.key + '_copy'; // Prevent key collision
+    clone.label = clone.label + ' (Copy)';
+
+    // Offset slightly so user sees it
+    clone.x += 20;
+    clone.y += 20;
+
+    // Bring to top
+    clone.zIndex = (this.getMaxZIndex() || 0) + 1;
+
+    this.currentTemplate.fields?.push(clone);
+  }
+
+  changeLayer(field: FormField, direction: number) {
+    const current = field.zIndex || 1;
+    const newIndex = current + direction;
+    // Don't go below 0
+    field.zIndex = Math.max(0, newIndex);
+  }
+
+  // Helper to find top layer
+  private getMaxZIndex(): number {
+    return Math.max(0, ...this.currentTemplate.fields!.map(f => f.zIndex || 0));
+  }
 }
