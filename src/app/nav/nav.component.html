@@ -42,6 +42,9 @@
         <li *hasRule="'superAdmin'" class="nav-item" [ngbNavItem]="9">
           <a ngbNavLink class="nav-link text-secondary" routerLink="/rules">Rules</a>
         </li>
+        <li *hasRule="'staffNetwork'" class="nav-item" [ngbNavItem]="10">
+          <a ngbNavLink class="nav-link text-secondary" routerLink="/templates">Templates</a>
+        </li>
       }
       @if (localStorage.getItem('auth_token')) {
         <li class="nav-item" [ngbNavItem]="5">

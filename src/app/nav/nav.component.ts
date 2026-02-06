@@ -44,6 +44,9 @@ export class NavComponent {
       case '/rules':
         this.active = 9;
         break;
+      case '/templates':
+        this.active = 10;
+        break;
     }
   }
 

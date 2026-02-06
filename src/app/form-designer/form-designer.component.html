@@ -1,0 +1,117 @@
+<div class="container-fluid p-4">
+  <div class="row">
+
+    <div class="col-md-2">
+      <div class="card shadow-sm sticky-top" style="top: 20px;">
+        <div class="card-header small fw-bold">Toolbox</div>
+        <div class="card-body p-2 d-flex flex-column gap-2">
+          <p class="small mb-1">Click to add to canvas:</p>
+
+          @for (tool of tools; track tool.type) {
+            <button class="btn border text-start btn-sm" (click)="addTool(tool)">
+              <i class="bi bi-plus-lg me-2"></i> {{ tool.label }}
+            </button>
+          }
+
+          <hr>
+
+          <div class="small fw-bold mb-1">Layers</div>
+          <div class="list-group list-group-flush small" style="max-height: 300px; overflow-y: auto;">
+             @for (field of currentTemplate.fields; track field.id; let i = $index) {
+               <div class="list-group-item d-flex justify-content-between align-items-center p-1">
+                 <span class="text-truncate" style="max-width: 100px;">{{ field.label }}</span>
+                 <i class="bi bi-trash text-danger pointer" (click)="removeField(i)"></i>
+               </div>
+             }
+          </div>
+        </div>
+      </div>
+
+       <div class="mt-3">
+          <input type="text" class="form-control form-control-sm mb-2" [(ngModel)]="currentTemplate.name" placeholder="Layout Name">
+          <button class="btn btn-success w-100 btn-sm" (click)="save()">Save Layout</button>
+
+          <div class="mt-4 small">
+             <div class="fw-bold">Load Layout:</div>
+             @for (t of savedTemplates(); track t._id) {
+               <div class="d-flex justify-content-between mt-1">
+                 <button class="btn border btn-sm" (click)="load(t)">{{ t.name }}</button>
+                 <span class="text-danger pointer" (click)="deleteTemplate(t._id)">x</span>
+               </div>
+             }
+          </div>
+       </div>
+    </div>
+
+    <div class="col-md-10 text-center p-4 overflow-auto">
+
+      <div class="design-canvas text-start" #canvas>
+
+        @if (!currentTemplate.fields?.length) {
+          <div class="position-absolute top-50 start-50 translate-middle text-muted text-center">
+             <h3>Empty Canvas</h3>
+             <p>Click items on the left to add them.</p>
+          </div>
+        }
+
+        @for (field of currentTemplate.fields; track field.id) {
+
+          <div class="canvas-item"
+               cdkDrag
+               [cdkDragBoundary]="'.design-canvas'"
+               [cdkDragFreeDragPosition]="{x: field.x, y: field.y}"
+               (cdkDragEnded)="onDragEnd($event, field)"
+               [style.width.px]="field.width"
+               [style.height.px]="field.height"
+               [style.zIndex]="field.zIndex || 1">
+
+            <div class="item-header">
+               <span>{{ field.label }}</span>
+               <i class="bi bi-gear-fill pointer" (click)="openConfig(field)"></i>
+            </div>
+
+            <div class="item-content bg-white h-100 w-100">
+               @if (field.type === 'image') {
+                  <div class="text-center text-muted">
+                    <i class="bi bi-image fs-1"></i>
+                  </div>
+               } @else if (field.type === 'textarea') {
+                  <div class="text-muted fst-italic p-2 small text-start w-100">Long Text Area...</div>
+               } @else if (field.type === 'header') {
+                  <h4 class="text-primary m-0">Header</h4>
+               } @else {
+                  <div class="border rounded p-1 w-75 bg-light text-muted small">Input...</div>
+               }
+            </div>
+
+            <div class="resize-handle" (mousedown)="startResize($event, field)"></div>
+
+          </div>
+
+        }
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<dialog #configModal class="border rounded shadow p-4" style="z-index: 2000;">
+   @if (selectedField) {
+     <h5>Edit {{ selectedField.label }}</h5>
+     <div class="mb-2">
+       <label class="small fw-bold">Label</label>
+       <input type="text" class="form-control" [(ngModel)]="selectedField.label">
+     </div>
+     <div class="mb-2">
+       <label class="small fw-bold">DB Key</label>
+       <input type="text" class="form-control font-monospace" [(ngModel)]="selectedField.key">
+     </div>
+     <div class="mb-3">
+        <label class="small fw-bold">Layer (Z-Index)</label>
+        <input type="number" class="form-control" [(ngModel)]="selectedField.zIndex">
+     </div>
+     <div class="d-flex justify-content-end gap-2">
+       <button class="btn btn-secondary" (click)="configModal.close()">Close</button>
+     </div>
+   }
+</dialog>

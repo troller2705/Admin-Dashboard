@@ -4,6 +4,7 @@ import { Project } from '../_models/project.model';
 import { Bio } from '../_models/bio.model';
 import { Var } from '../_models/var.model';
 import { Tag } from '../_models/tag.model';
+import { BioTemplate } from '../_models/template.model';
 import { SiteContextService } from './site-context.service';
 
 @Injectable({ providedIn: 'root' })
@@ -49,6 +50,28 @@ export class ContentService {
 
   deleteProject(id: string) {
     return this.http.delete<any>(`${this.siteService.db}/api/content/projects/${id}`, {
+      params: this.getParams()
+    });
+  }
+
+  // ==========================================================
+  // TEMPLATES (Form Designs)
+  // ==========================================================
+
+  getTemplates() {
+    return this.http.get<BioTemplate[]>(`${this.siteService.db}/api/content/templates`, {
+      params: this.getParams()
+    });
+  }
+
+  saveTemplate(template: Partial<BioTemplate>) {
+    return this.http.post<BioTemplate>(`${this.siteService.db}/api/content/templates`, template, {
+      params: this.getParams()
+    });
+  }
+
+  deleteTemplate(id: string) {
+    return this.http.delete<any>(`${this.siteService.db}/api/content/templates/${id}`, {
       params: this.getParams()
     });
   }

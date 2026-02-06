@@ -1,14 +1,16 @@
 import { Component, inject, signal, effect, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms'; // Ensure this is imported
+import { FormsModule } from '@angular/forms';
 import { ContentService } from '../_services/content.service';
 import { SiteContextService } from '../_services/site-context.service';
 import { Bio } from '../_models/bio.model';
 import { Project } from '../_models/project.model';
+import { BioTemplate } from '../_models/template.model'; // <--- Import Template Model
 import { BioFormComponent } from '../bio-form/bio-form.component';
 
 @Component({
   selector: 'app-bio-list',
+  standalone: true, // explicit standalone is good practice
   imports: [CommonModule, BioFormComponent, FormsModule],
   templateUrl: './bio-list.component.html',
   styleUrl: './bio-list.component.css',
@@ -19,6 +21,7 @@ export class BioListComponent {
 
   bios = signal<Bio[]>([]);
   projects = signal<Project[]>([]);
+  templates = signal<BioTemplate[]>([]); // <--- NEW: Store templates here
   isLoading = signal<boolean>(false);
 
   showForm = signal<boolean>(false);
@@ -26,9 +29,9 @@ export class BioListComponent {
 
   // Track state
   currentSort = signal<string>('name');
-  currentFilter = signal<string>('all'); // 'all' or a project ID
+  currentFilter = signal<string>('all');
 
-  // Grouping Logic
+  // Grouping Logic (Kept exactly as you had it)
   groupedBios = computed(() => {
     const allBios = this.bios();
     const allProjects = this.projects();
@@ -55,7 +58,7 @@ export class BioListComponent {
       }
     });
 
-    // Remove empty groups if you want (Optional)
+    // Remove empty groups
     const activeGroups = groups.filter(g => g.bios.length > 0);
 
     // Add Unassigned at the end if any exist
@@ -76,15 +79,28 @@ export class BioListComponent {
   loadData() {
     this.isLoading.set(true);
 
+    // 1. Fetch Projects
     this.contentService.getProjects().subscribe(projs => {
       this.projects.set(projs);
 
-      // Pass BOTH signals to the service
-      this.contentService.getBios(this.currentSort(), this.currentFilter()).subscribe(bios => {
-        this.bios.set(bios);
-        this.isLoading.set(false);
+      // 2. NEW: Fetch Templates (so we know what "Monster" is)
+      this.contentService.getTemplates().subscribe(temps => {
+        this.templates.set(temps);
+
+        // 3. Fetch Bios (using your sort/filter signals)
+        this.contentService.getBios(this.currentSort(), this.currentFilter()).subscribe(bios => {
+          this.bios.set(bios);
+          this.isLoading.set(false);
+        });
       });
     });
+  }
+
+  // --- NEW HELPER FOR HTML ---
+  getTemplateName(id?: string): string {
+    if (!id) return 'Unknown Type';
+    const t = this.templates().find(x => x._id === id);
+    return t ? t.name : 'Unknown Type';
   }
 
   onSortChange(newSort: string) {

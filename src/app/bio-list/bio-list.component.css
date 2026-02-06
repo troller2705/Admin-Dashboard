@@ -19,3 +19,15 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+.ls-1 {
+  letter-spacing: 1px;
+}
+
+.object-fit-cover {
+  object-fit: cover;
+}
+
+.badge {
+  color: var(--bs-body-color);
+}

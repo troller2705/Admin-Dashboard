@@ -12,6 +12,7 @@ import { AuthCallbackComponent } from './auth-callback/auth-callback.component';
 
 import { authGuard } from './_guards/auth.guard';
 import { ruleGuard } from './_guards/rule.guard';
+import { FormDesignerComponent } from './form-designer/form-designer.component';
 
 export const routes: Routes = [
   // Public Routes
@@ -63,6 +64,12 @@ export const routes: Routes = [
       {
         path: 'tags',
         component: TagListComponent,
+        canActivate: [ruleGuard],
+        data: { rule: 'staffNetwork' }
+      },
+      {
+        path: 'templates',
+        component: FormDesignerComponent,
         canActivate: [ruleGuard],
         data: { rule: 'staffNetwork' }
       },

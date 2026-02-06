@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ContentService } from '../_services/content.service';
 import { Bio } from '../_models/bio.model';
-import { Project } from '../_models/project.model'; // Import Project
+import { Project } from '../_models/project.model';
+import { BioTemplate } from '../_models/template.model';
 
 @Component({
   selector: 'app-bio-form',
   imports: [CommonModule, FormsModule],
   templateUrl: './bio-form.component.html',
-  styleUrl: './bio-form.component.css',
+  styleUrls: ['./bio-form.component.css']
 })
 export class BioFormComponent implements OnInit {
   private contentService = inject(ContentService);
@@ -18,43 +19,59 @@ export class BioFormComponent implements OnInit {
   saved = output<void>();
   cancel = output<void>();
 
-  // State
-  projects = signal<Project[]>([]); // To populate dropdown
-  formData: Partial<Bio> = {};
+  projects = signal<Project[]>([]);
+  templates = signal<BioTemplate[]>([]);
+
+  selectedTemplateId = '';
+  currentTemplate: BioTemplate | undefined;
+
+  // Form Data structure
+  formData: any = {
+    name: '',
+    image: '',
+    data: {} // Dynamic fields go here
+  };
+
   isSaving = signal(false);
 
   ngOnInit() {
-    // 1. Load Projects for the dropdown
-    this.contentService.getProjects().subscribe(projs => {
-      this.projects.set(projs);
+    // 1. Load Dependencies
+    this.contentService.getProjects().subscribe(p => this.projects.set(p));
+    this.contentService.getTemplates().subscribe(t => {
+      this.templates.set(t);
+      this.initForm();
     });
+  }
 
-    // 2. Load Bio Data
-    const b = this.bio();
-    if (b) {
-      this.formData = { ...b };
+  initForm() {
+    const existing = this.bio();
+    if (existing) {
+      // Edit Mode
+      this.formData = JSON.parse(JSON.stringify(existing));
+      if (!this.formData.data) this.formData.data = {};
+
+      if (existing.templateId) {
+        this.selectedTemplateId = existing.templateId;
+        this.onTemplateChange();
+      }
     }
+  }
+
+  onTemplateChange() {
+    this.currentTemplate = this.templates().find(t => t._id === this.selectedTemplateId);
   }
 
   save() {
     this.isSaving.set(true);
-    const id = this.bio()?._id;
 
+    // Merge Universal + Dynamic Data
     const payload = {
-      projectId: this.formData.projectId || '', // Send the ID
-      name: this.formData.name || '',
-      nickname: this.formData.nickname || '',
-      age: this.formData.age || '',
-      description: this.formData.description || '',
-      likes: this.formData.likes || '',
-      dislikes: this.formData.dislikes || '',
-      relationship: this.formData.relationship || '',
-      image: this.formData.image || '',
-      headshot: this.formData.headshot || ''
+      ...this.formData,
+      templateId: this.selectedTemplateId
     };
 
-    const request = id
-      ? this.contentService.updateBio(id, payload)
+    const request = this.bio()?._id
+      ? this.contentService.updateBio(this.bio()!._id, payload)
       : this.contentService.createBio(payload);
 
     request.subscribe({
@@ -64,7 +81,7 @@ export class BioFormComponent implements OnInit {
       },
       error: () => {
         this.isSaving.set(false);
-        alert('Failed to save character.');
+        alert('Error saving character');
       }
     });
   }

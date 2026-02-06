@@ -1,97 +1,100 @@
 <div class="card shadow-sm">
-  <div class="card-header py-3">
+  <div class="card-header py-3 d-flex justify-content-between align-items-center">
     <h5 class="mb-0">{{ bio() ? 'Edit' : 'New' }} Character</h5>
+
+    <div class="d-flex gap-2">
+      <select class="form-select w-auto form-select-sm"
+              [(ngModel)]="selectedTemplateId"
+              (change)="onTemplateChange()">
+        <option value="" disabled>Select Layout...</option>
+        @for (t of templates(); track t._id) {
+          <option [value]="t._id">{{ t.name }}</option>
+        }
+      </select>
+    </div>
   </div>
-  <div class="card-body">
+
+  <div class="card-body text-center overflow-auto">
+
     <form (ngSubmit)="save()">
 
-      <div class="row">
-        <div class="col-md-4 mb-3">
+      <div class="position-relative shadow-sm mx-auto text-start"
+           style="width: 800px; height: 1000px; overflow: hidden;">
 
-          <div class="mb-3">
-            <label class="form-label fw-bold small">Main Image</label>
-            <div class="border rounded d-flex align-items-center justify-content-center mb-1 overflow-hidden position-relative" style="aspect-ratio: 3/4;">
-              @if (formData.image) {
-                <img [src]="formData.image" class="w-100 h-100 object-fit-cover" onError="this.style.display='none'">
-              } @else {
-                <span class="small">No Image</span>
-              }
-            </div>
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.image" name="image" placeholder="https://...">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label fw-bold small">Headshot</label>
-            <div class="d-flex gap-2 align-items-center">
-              <div class="border rounded-circle overflow-hidden flex-shrink-0" style="width: 50px; height: 50px;">
-                @if (formData.headshot) {
-                  <img [src]="formData.headshot" class="w-100 h-100 object-fit-cover" onError="this.style.display='none'">
-                }
-              </div>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.headshot" name="headshot" placeholder="https://...">
-            </div>
-          </div>
-
-          <div class="row g-2">
-            <div class="col-6">
-              <label class="form-label fw-bold small">Age</label>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.age" name="age" placeholder="19">
-            </div>
-            <div class="col-6">
-              <label class="form-label fw-bold small">Relation</label>
-              <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.relationship" name="relationship" placeholder="MC">
-            </div>
-          </div>
-
+        <div class="p-4 border-bottom d-flex gap-3" style="height: 120px; z-index: 10; position: relative;">
+           <div class="border rounded d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+              <img [src]="formData.image" class="w-100 h-100 object-fit-cover" onError="this.style.display='none'">
+              <i class="bi bi-person" *ngIf="!formData.image"></i>
+           </div>
+           <div class="flex-grow-1">
+             <div class="row g-2">
+               <div class="col-8">
+                 <label class="small fw-bold">Name</label>
+                 <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.name" name="name">
+               </div>
+               <div class="col-4">
+                 <label class="small fw-bold">Project</label>
+                 <select class="form-select form-select-sm" [(ngModel)]="formData.projectId" name="projectId">
+                    <option [ngValue]="undefined">None</option>
+                    @for (p of projects(); track p._id) { <option [value]="p._id">{{ p.name }}</option> }
+                 </select>
+               </div>
+               <div class="col-12">
+                 <input type="text" class="form-control form-control-sm" [(ngModel)]="formData.image" name="img_url" placeholder="Main Image URL...">
+               </div>
+             </div>
+           </div>
+           <button type="submit" class="btn btn-success h-50 align-self-start">Save</button>
+           <button type="button" class="btn btn-secondary h-50 align-self-start" (click)="cancel.emit()">Back</button>
         </div>
 
-        <div class="col-md-8">
+        @if (currentTemplate) {
+          <div class="position-relative w-100 h-100">
+             @for (field of currentTemplate.fields; track field.id) {
 
-          <div class="mb-3">
-            <label class="form-label fw-bold">Assigned Project (Game)</label>
-            <select class="form-select" [(ngModel)]="formData.projectId" name="projectId">
-              <option [ngValue]="undefined">-- No Specific Project --</option>
-              @for (proj of projects(); track proj._id) {
-                <option [value]="proj._id">{{ proj.name }}</option>
-              }
-            </select>
+               <div class="position-absolute d-flex flex-column"
+                    [style.left.px]="field.x"
+                    [style.top.px]="field.y"
+                    [style.width.px]="field.width"
+                    [style.height.px]="field.height"
+                    [style.zIndex]="field.zIndex || 1">
+
+                  @if (field.type === 'header') {
+                    <h5 class="text-primary border-bottom m-0">{{ field.label }}</h5>
+                  }
+
+                  @else if (field.type === 'image') {
+                    <div class="w-100 h-100 border rounded position-relative overflow-hidden d-flex flex-column">
+                       <div class="flex-grow-1 position-relative d-flex align-items-center justify-content-center">
+                          <img [src]="formData.data[field.key]" class="w-100 h-100 object-fit-cover" onError="this.style.display='none'">
+                          <i class="bi bi-image" style="font-size: xx-large;" *ngIf="!formData.image"></i>
+                       </div>
+                       <input type="text" class="form-control form-control-sm border-0 border-top rounded-0"
+                              style="font-size: 0.7rem;" placeholder="Image URL"
+                              [(ngModel)]="formData.data[field.key]" [name]="field.key">
+                    </div>
+                  }
+
+                  @else if (field.type === 'textarea') {
+                    <div class="h-100 d-flex flex-column">
+                       <label class="small fw-bold mb-0" style="font-size: 0.7rem;">{{ field.label }}</label>
+                       <textarea class="form-control form-control-sm flex-grow-1"
+                                 [(ngModel)]="formData.data[field.key]" [name]="field.key"></textarea>
+                    </div>
+                  }
+
+                  @else {
+                    <label class="small fw-bold mb-0" style="font-size: 0.7rem;">{{ field.label }}</label>
+                    <input [type]="field.type === 'number' ? 'number' : 'text'"
+                           class="form-control form-control-sm"
+                           [(ngModel)]="formData.data[field.key]" [name]="field.key">
+                  }
+
+               </div>
+             }
           </div>
+        }
 
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Name</label>
-              <input type="text" class="form-control" [(ngModel)]="formData.name" name="name" required>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Nickname</label>
-              <input type="text" class="form-control" [(ngModel)]="formData.nickname" name="nickname">
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label fw-bold">Description</label>
-            <textarea class="form-control" rows="5" [(ngModel)]="formData.description" name="description"></textarea>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold text-success">Likes</label>
-              <textarea class="form-control" rows="2" [(ngModel)]="formData.likes" name="likes"></textarea>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold text-danger">Dislikes</label>
-              <textarea class="form-control" rows="2" [(ngModel)]="formData.dislikes" name="dislikes"></textarea>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-        <button type="button" class="btn btn-outline-secondary" (click)="cancel.emit()">Cancel</button>
-        <button type="submit" class="btn btn-outline-secondary px-4" [disabled]="isSaving()">
-          {{ bio() ? 'Update' : 'Create' }}
-        </button>
       </div>
 
     </form>
