@@ -24,6 +24,11 @@ export class FormDesignerComponent {
     { id: '', type: 'image', label: 'Image Box', key: 'img', required: false, x: 0, y: 0, width: 150, height: 200, zIndex: 1 },
     { id: '', type: 'number', label: 'Stat', key: 'num', required: false, x: 0, y: 0, width: 100, height: 60, zIndex: 1 },
     { id: '', type: 'header', label: 'Header', key: 'head', required: false, x: 0, y: 0, width: 300, height: 40, zIndex: 1 },
+    { id: '', type: 'richtext', label: 'Rich Text', key: 'richtxt', required: false, x: 0, y: 0, width: 400, height: 300, zIndex: 1 },
+    { id: '', type: 'tags', label: 'Tags', key: 'tags', required: false, x: 0, y: 0, width: 250, height: 100, zIndex: 1 },
+    { id: '', type: 'slider', label: 'Slider', key: 'slider', required: false, x: 0, y: 0, width: 300, height: 60, zIndex: 1, minLabel: 'Low', maxLabel: 'High' },
+    { id: '', type: 'relationship', label: 'Relationship', key: 'rel', required: false, x: 0, y: 0, width: 250, height: 60, zIndex: 1 },
+    { id: '', type: 'age_calc', label: 'Age Calculator', key: 'age', required: false, x: 0, y: 0, width: 250, height: 60, zIndex: 1, currentYear: 2024 },
   ];
 
   currentTemplate: Partial<BioTemplate> = { name: 'New Free Layout', fields: [] };
@@ -181,5 +186,12 @@ export class FormDesignerComponent {
   // Helper to find top layer
   private getMaxZIndex(): number {
     return Math.max(0, ...this.currentTemplate.fields!.map(f => f.zIndex || 0));
+  }
+
+  // Helper to convert "Hero, Villain" -> ['Hero', 'Villain']
+  updateOptions(csv: string) {
+    if (this.selectedField) {
+      this.selectedField.options = csv.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    }
   }
 }

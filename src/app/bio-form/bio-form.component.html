@@ -88,6 +88,117 @@
                     </div>
                   }
 
+                  @else if (field.type === 'richtext') {
+                    <div class="h-100 d-flex flex-column">
+                        <label *ngIf="!field.hideLabel" class="small fw-bold mb-0 ps-1" style="font-size: 0.7rem;">
+                          {{ field.label }}
+                        </label>
+
+                        <quill-editor
+                          [(ngModel)]="formData.data[field.key]"
+                          [name]="field.key"
+                          [modules]="quillConfig"
+                          class="flex-grow-1 d-flex flex-column"
+                          style="height: 100%; display: flex; flex-direction: column;"
+                          [styles]="{height: '100%', border: 'none'}">
+                        </quill-editor>
+                    </div>
+                  }
+
+                  @else if (field.type === 'tags') {
+                    <div class="h-100 d-flex flex-column border rounded overflow-hidden">
+
+                        <div class="border-bottom px-2 py-1 small fw-bold d-flex justify-content-between">
+                          <span>{{ field.label }}</span>
+                          <span style="font-size: 0.6rem; opacity: 0.7;">(Press Enter)</span>
+                        </div>
+
+                        <div class="p-2 flex-grow-1 overflow-auto align-content-start d-flex flex-wrap gap-1">
+
+                          @for (tag of formData.data[field.key] || []; track $index) {
+                              <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 d-flex align-items-center gap-1 fw-normal text-truncate" style="max-width: 100%;">
+                                {{ tag }}
+                                <i class="bi bi-x circle-hover pointer" (click)="removeTag($index, field.key)"></i>
+                              </span>
+                          }
+
+                          <input type="text"
+                                  class="border-0 bg-transparent flex-grow-1"
+                                  style="min-width: 60px; outline: none; font-size: 0.85rem;"
+                                  placeholder="+ Add..."
+                                  (keydown.enter)="$event.preventDefault(); addTag($event, field.key)">
+                        </div>
+
+                    </div>
+                  }
+
+                  @else if (field.type === 'slider') {
+                      <div class="h-100 d-flex flex-column justify-content-center px-1">
+
+                        <div *ngIf="!field.hideLabel" class="text-center small fw-bold mb-1" style="font-size: 0.7rem;">
+                            {{ field.label }}
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small fw-bold text-end" style="width: 60px; font-size: 0.7rem; line-height: 1;">
+                              {{ field.minLabel }}
+                            </span>
+
+                            <input type="range" class="form-range flex-grow-1"
+                                  min="0" max="100" step="1"
+                                  [(ngModel)]="formData.data[field.key]" [name]="field.key">
+
+                            <span class="small fw-bold text-start" style="width: 60px; font-size: 0.7rem; line-height: 1;">
+                              {{ field.maxLabel }}
+                            </span>
+                        </div>
+
+                      </div>
+                  }
+
+                  @else if (field.type === 'relationship') {
+                      <div class="h-100 d-flex flex-column justify-content-center px-1 border rounded">
+
+                        <label class="small fw-bold mb-1" style="font-size: 0.7rem;">
+                            {{ field.label }}
+                        </label>
+
+                        <div class="input-group input-group-sm">
+                            <select class="form-select"
+                                    [(ngModel)]="formData.data[field.key]" [name]="field.key">
+                              <option [ngValue]="null">Select...</option>
+                              @for (char of otherCharacters(); track char.id) {
+                                  <option [value]="char.id">{{ char.name }}</option>
+                              }
+                            </select>
+
+                            <button class="btn btn-outline-primary"
+                                    [disabled]="!formData.data[field.key]"
+                                    (click)="navigateToBio(formData.data[field.key])">
+                              <i class="bi bi-box-arrow-up-right"></i>
+                            </button>
+                        </div>
+
+                      </div>
+                  }
+
+                  @else if (field.type === 'age_calc') {
+                      <div class="h-100 d-flex flex-column justify-content-center px-2 border rounded">
+
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="small fw-bold mb-0" style="font-size: 0.7rem;">{{ field.label }}</label>
+                            <span class="badge bg-success" *ngIf="formData.data[field.key]">
+                              Age: {{ (field.currentYear || 2024) - (formData.data[field.key] || 0) }}
+                            </span>
+                        </div>
+
+                        <input type="number" class="form-control form-control-sm"
+                                [(ngModel)]="formData.data[field.key]" [name]="field.key"
+                                placeholder="Enter Birth Year...">
+
+                      </div>
+                  }
+
                   @else {
                     <label class="small fw-bold mb-0" style="font-size: 0.7rem;">{{ field.label }}</label>
                     <input [type]="field.type === 'number' ? 'number' : 'text'"

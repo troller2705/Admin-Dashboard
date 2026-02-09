@@ -111,7 +111,8 @@
     <app-bio-form
       [bio]="selectedBio()"
       (saved)="onSaved()"
-      (cancel)="showForm.set(false)">
+      (cancel)="showForm.set(false)"
+      (navigateTo)="onSwitchBio($event)">
     </app-bio-form>
   }
 
